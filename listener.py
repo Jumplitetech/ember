@@ -6,6 +6,13 @@ back via notify.py. Voice notes get downloaded and transcribed with local
 whisper (faster-whisper, in a dedicated venv) before being passed through the
 same path as a text message.
 
+Reply format: text in gets text back, voice in gets voice back. A message can
+override that for itself by asking for a specific format ("send me voice",
+"reply with text", etc.) - the override never carries over to later messages.
+A voice reply is meant to stay under about 30 seconds of speech; when the
+answer needs more room than that, Claude sends a short spoken summary as the
+voice message plus the full answer as a separate text message.
+
 Conversation continuity: each call uses `claude --continue`, so the chat is one
 ongoing conversation per this directory, not a fresh one-shot per message -
 that's what makes a follow-up question ("which entity did you mean?") usable
@@ -54,6 +61,34 @@ POLL_TIMEOUT = 30  # seconds, Telegram long-poll
 CLAUDE_TIMEOUT = 300  # seconds to wait for a claude -p reply
 TELEGRAM_MAX_LEN = 3500  # stay under sendMessage's 4096-char limit with room to spare
 
+# Markers Claude is asked to use (via VOICE_REPLY_SYSTEM_PROMPT) when a voice
+# reply would run long, splitting it into a short spoken summary plus the
+# full detail sent as text.
+VOICE_SUMMARY_MARKER = "---VOICE SUMMARY---"
+FULL_TEXT_MARKER = "---FULL TEXT---"
+
+VOICE_REPLY_SYSTEM_PROMPT = (
+    "This reply will be converted to speech and sent as a voice message, not read as "
+    "text. Keep it to about 90 words or fewer (roughly 30 seconds of speech). If the "
+    "answer genuinely needs more room than that, write a short voice-friendly summary "
+    f"first under a line reading exactly '{VOICE_SUMMARY_MARKER}', then a line reading "
+    f"exactly '{FULL_TEXT_MARKER}' followed by the complete, detailed answer."
+)
+
+# Heuristic keyword match for a per-message reply-format override. Not full
+# NLU - covers the phrasing Pyro actually uses; misses are not costly, they
+# just fall back to the default (voice in -> voice out, text in -> text out).
+VOICE_OVERRIDE_PHRASES = (
+    "send me voice", "reply with voice", "respond with voice", "answer with voice",
+    "reply in voice", "respond in voice", "send voice", "voice reply", "reply as voice",
+    "send it as voice", "send a voice",
+)
+TEXT_OVERRIDE_PHRASES = (
+    "reply with text", "respond with text", "answer with text", "reply in text",
+    "respond in text", "send text", "text reply", "reply as text", "send it as text",
+    "reply in writing",
+)
+
 
 def load_env(path: str) -> None:
     with open(path) as f:
@@ -94,14 +129,28 @@ def transcribe(ogg_path: str) -> str:
     return result.stdout.strip()
 
 
-def ask_claude(text: str) -> str:
+def detect_reply_format_override(text: str) -> str | None:
+    """Explicit per-message format request ("reply with voice", etc). Applies
+    only to the message it's found in - callers must re-detect each time."""
+    lowered = text.lower()
+    if any(p in lowered for p in VOICE_OVERRIDE_PHRASES):
+        return "voice"
+    if any(p in lowered for p in TEXT_OVERRIDE_PHRASES):
+        return "text"
+    return None
+
+
+def ask_claude(text: str, reply_format: str) -> str:
+    cmd = [
+        CLAUDE_BIN, "-p", text,
+        "--continue",
+        "--permission-prompts", "none",
+        "--allowedTools", ALLOWED_TOOLS,
+    ]
+    if reply_format == "voice":
+        cmd += ["--append-system-prompt", VOICE_REPLY_SYSTEM_PROMPT]
     result = subprocess.run(
-        [
-            CLAUDE_BIN, "-p", text,
-            "--continue",
-            "--permission-prompts", "none",
-            "--allowedTools", ALLOWED_TOOLS,
-        ],
+        cmd,
         cwd=EMBER_DIR,
         capture_output=True,
         text=True,
@@ -110,18 +159,39 @@ def ask_claude(text: str) -> str:
     if result.returncode != 0:
         detail = result.stderr.strip()[-500:] or "no error detail"
         return f"Ember ran into an error: {detail}"
-    reply = result.stdout.strip() or "(no response)"
-    if len(reply) > TELEGRAM_MAX_LEN:
-        reply = reply[:TELEGRAM_MAX_LEN] + "\n\n[truncated, see state/ for full output]"
-    return reply
+    return result.stdout.strip() or "(no response)"
 
 
 def notify_text(message: str) -> None:
+    if len(message) > TELEGRAM_MAX_LEN:
+        message = message[:TELEGRAM_MAX_LEN] + "\n\n[truncated, see state/ for full output]"
     subprocess.run(
         [sys.executable, os.path.join(EMBER_DIR, "notify.py"), message],
         cwd=EMBER_DIR,
         check=False,
     )
+
+
+def notify_voice(text: str) -> None:
+    subprocess.run(
+        [sys.executable, os.path.join(EMBER_DIR, "notify.py"), "--voice", text],
+        cwd=EMBER_DIR,
+        check=False,
+    )
+
+
+def send_reply(reply_text: str, reply_format: str) -> None:
+    if reply_format == "text":
+        notify_text(reply_text)
+        return
+
+    if VOICE_SUMMARY_MARKER in reply_text and FULL_TEXT_MARKER in reply_text:
+        summary, _, full = reply_text.partition(FULL_TEXT_MARKER)
+        summary = summary.replace(VOICE_SUMMARY_MARKER, "").strip()
+        notify_voice(summary)
+        notify_text(full.strip())
+    else:
+        notify_voice(reply_text.strip())
 
 
 def handle_message(message: dict, expected_chat_id: str) -> None:
@@ -131,8 +201,10 @@ def handle_message(message: dict, expected_chat_id: str) -> None:
 
     text = message.get("text")
     voice = message.get("voice")
+    default_format = "text"
 
     if voice:
+        default_format = "voice"
         with tempfile.TemporaryDirectory() as tmp:
             ogg_path = os.path.join(tmp, "voice.ogg")
             try:
@@ -145,8 +217,9 @@ def handle_message(message: dict, expected_chat_id: str) -> None:
     if not text:
         return  # nothing actionable (sticker, photo with no caption, etc.)
 
-    reply = ask_claude(text)
-    notify_text(reply)
+    reply_format = detect_reply_format_override(text) or default_format
+    reply = ask_claude(text, reply_format)
+    send_reply(reply, reply_format)
 
 
 def main() -> None:
