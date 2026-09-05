@@ -15,7 +15,7 @@ it writes are its own summary file, the relevant `state/engagement-*.md` files (
 
 - Gmail: all messages from the last 24 hours, across the inbox, minus the skip list below.
 - Calendar: today's events (and tomorrow's, if run in the evening) so mail can be judged
-  against what's actually on Pyro's schedule.
+  against what's actually on the user's schedule.
 
 ## Always skip (excluded from the digest entirely)
 
@@ -33,7 +33,7 @@ Senders — excluded regardless of content:
 ## Never skip, even if automated / no-reply
 
 These always surface, even from a no-reply address, and default to **informational**
-unless something about them clearly needs Pyro's attention (e.g. an actual account
+unless something about them clearly needs the user's attention (e.g. an actual account
 compromise), in which case they go to **needs-me**:
 - Security alerts (new sign-in, new SSH key, new linked identity, password changed, etc.)
 - Billing failures or payment declines
@@ -42,7 +42,7 @@ compromise), in which case they go to **needs-me**:
 
 **Clustered security alerts:** when several security alerts (new SSH key, linked identity,
 device verification, etc.) land within a short window of each other, treat them as one
-event, not one needs-me line per email — this pattern usually means Pyro was actively
+event, not one needs-me line per email — this pattern usually means the user was actively
 doing setup (new machine, linking a new sign-in method). Group them into a single
 **informational** line ("N security notices around HH:MM — looks like account setup") by
 default. Only route the group to **needs-me** if one of them is a sign-in from an
@@ -57,11 +57,11 @@ they don't even earn an informational line. Don't invent other reasons to drop a
 
 ## The four buckets
 
-- **needs-me** — only Pyro can act on it: a decision, a real reply, something time-sensitive
-  tied to today's calendar, an account security issue.
-- **needs-a-reply-I-approve** — a reply is appropriate, but not urgent or high-stakes enough
-  to be needs-me. Flag it as something a draft could be prepared for later (this skill does
-  not draft anything itself — that's the outreach skill).
+- **needs-me** — only the user can act on it: a decision, a real reply, something
+  time-sensitive tied to today's calendar, an account security issue.
+- **needs-a-reply-I-approve** — a reply is appropriate, but not urgent or high-stakes
+  enough to be needs-me. Flag it as something a draft could be prepared for later (this
+  skill does not draft anything itself — that's the outreach skill).
 - **informational** — worth knowing, nothing to act on. Automated notices that pass the
   never-skip rule land here by default.
 - **ignore** — matched the always-skip senders/labels above, or is an automated reminder
@@ -90,25 +90,25 @@ they don't even earn an informational line. Don't invent other reasons to drop a
    files. On a same-day refresh, don't re-append a Notes line for a message already logged
    from the earlier run today (match on date + subject) — avoid duplicate entries.
 8. Build a short digest: counts per bucket, plus the actual needs-me items (subject +
-   one-line why), since those are the ones Pyro has to act on today. This gets read aloud,
-   so write it as plain spoken sentences — no markdown, no bullets, no asterisks, no
-   subject-line-as-punctuation. Say sender/subject/reason the way you'd say it out loud
-   ("Rodrigo sent over the nonprofit resource list, that's ready for you to review.").
+   one-line why), since those are the ones the user has to act on today. This gets read
+   aloud, so write it as plain spoken sentences — no markdown, no bullets, no asterisks,
+   no subject-line-as-punctuation. Say sender/subject/reason the way you'd say it out loud
+   ("Alex sent over the quarterly report, that's ready for you to review.").
 9. Call `notify.py --voice` with that digest text. This step always happens — see
    "Headless/unattended runs" below for what to do when something upstream went wrong.
 
 ## Headless / unattended runs (cron, systemd)
 
-This skill runs unattended once a day. In that context there is no one available to answer
-a question, so it must never stop and ask one. This changes two things from how it'd behave
-in an interactive session:
+This skill runs unattended once a day. In that context there is no one available to
+answer a question, so it must never stop and ask one. This changes two things from how
+it'd behave in an interactive session:
 
 - **Never ask, always proceed on the safe default.** Anywhere this skill would normally
-  stop and ask Pyro (an ambiguous entity, an unclear bucket, a same-day rerun, anything not
-  covered above), instead take the non-destructive default action, and write a line noting
-  the uncertainty and what default was chosen into `state/triage-YYYY-MM-DD.md`. Never guess
-  silently — the point is that Pyro finds out from the file and the digest, just not by
-  being asked mid-run.
+  stop and ask the user (an ambiguous entity, an unclear bucket, a same-day rerun,
+  anything not covered above), instead take the non-destructive default action, and write
+  a line noting the uncertainty and what default was chosen into
+  `state/triage-YYYY-MM-DD.md`. Never guess silently — the point is that the user finds
+  out from the file and the digest, just not by being asked mid-run.
 - **Always send a digest, no matter what.** If anything fails partway (a tool error, an
   empty or malformed pull, an unresolvable ambiguity), still call `notify.py --voice` at
   the end. Degrade the message rather than skip it: e.g. "Triage ran into a problem, the

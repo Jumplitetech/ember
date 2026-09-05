@@ -2,10 +2,9 @@
 
 Status: built (Phase 7)
 
-Tracks clients and open threads across JumpLite Tech, Cyber Galan, and Hugo's Gym as flat
-markdown files in `state/`. One file per engagement. Pyro never maintains it by hand —
-triage updates it automatically as it reads mail, and this skill runs the weekly stale
-summary.
+Tracks clients and open threads across the entities listed in `CLAUDE.md` as flat markdown
+files in `state/`. One file per engagement. The user never maintains it by hand — triage
+updates it automatically as it reads mail, and this skill runs the weekly stale summary.
 
 ## Storage
 
@@ -15,26 +14,27 @@ One file per engagement, flat in `state/` (no subfolders):
 state/engagement-<entity-slug>-<contact-slug>.md
 ```
 
-`<entity-slug>` is `jumplitetech`, `cybergalan`, or `hugosgym`. `<contact-slug>` is the
-contact's name or email local-part, lowercased, hyphenated (e.g. `yarleydy-careerslaunch`).
-An engagement is keyed on **entity + contact**, not per email thread — a contact can have
-several threads over time; they all roll up into one engagement file.
+`<entity-slug>` is the entity's name from `CLAUDE.md`, lowercased and hyphenated (e.g.
+`acmecorp`). `<contact-slug>` is the contact's name or email local-part, lowercased,
+hyphenated (e.g. `jane-example`). An engagement is keyed on **entity + contact**, not per
+email thread — a contact can have several threads over time; they all roll up into one
+engagement file.
 
 ### File format
 
 ```markdown
 # <Contact name> — <Entity>
 
-- Entity: JumpLite Tech
-- Contact: Yarleydy Escarpetta (yarleydy@careerslaunch.org)
+- Entity: Acme Corp
+- Contact: Jane Doe (jane@example.com)
 - Status: waiting-on-me
 - Last touch: 2026-09-04
-- Next action: Sign and return the Program Participation Agreement
+- Next action: Sign and return the partnership agreement
 
 ## Notes
-- 2026-08-27: Sent partnership materials + PPA for review
+- 2026-08-27: Sent partnership materials + agreement for review
 - 2026-08-31: Confirmed receipt, asked clarifying questions
-- 2026-09-04: They answered questions, sent PPA for signature
+- 2026-09-04: They answered questions, sent the agreement for signature
 ```
 
 The five fields (Entity, Contact, Status, Last touch, Next action) are always present and
@@ -45,8 +45,9 @@ add to it.
 ## Status values
 
 - **new** — first time this contact/entity pair has appeared; no prior engagement file.
-- **waiting-on-me** — the contact's side needs a response or action from Pyro.
-- **waiting-on-them** — Pyro's side sent the last actionable message; waiting on a reply.
+- **waiting-on-me** — the contact's side needs a response or action from the user.
+- **waiting-on-them** — the user's side sent the last actionable message; waiting on a
+  reply.
 - **stalled** — waiting-on-me or waiting-on-them for more than 7 days with no update.
 - **closed** — the engagement is clearly concluded (agreement signed and confirmed,
   explicitly declined, deal done). Only set this when the mail content clearly says so —
