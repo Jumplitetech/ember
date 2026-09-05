@@ -8,14 +8,12 @@ Contact:
 - Pyro: pyro@jumplitetech.org, 661-713-4101, www.jumplitetech.org
 - Org: info@jumplitetech.org, (442) 222-1213
 
-## The three things Pyro runs
+## The two things Pyro runs
 
 1. **JumpLite Tech** — the nonprofit (mission above)
-   - Platforms: Instagram, LinkedIn, Facebook
+   - Platforms: Instagram, Facebook, LinkedIn
 2. **Cyber Galan** — Pyro's personal brand
-   - Platforms: LinkedIn, Instagram, X
-3. **Jessica Chahua's venture**
-   - Platforms: TBD
+   - Platforms: Instagram, Facebook, LinkedIn
 
 If a request could plausibly apply to more than one of these, ask which one before proceeding. Don't guess.
 
