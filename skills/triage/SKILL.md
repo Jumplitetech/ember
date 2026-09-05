@@ -38,9 +38,20 @@ compromise), in which case they go to **needs-me**:
 - Domain or DNS notices (renewal, expiration, transfer, DNS change)
 - Anything from a grant portal or a government (.gov) address
 
+**Clustered security alerts:** when several security alerts (new SSH key, linked identity,
+device verification, etc.) land within a short window of each other, treat them as one
+event, not one needs-me line per email — this pattern usually means Pyro was actively
+doing setup (new machine, linking a new sign-in method). Group them into a single
+**informational** line ("N security notices around HH:MM — looks like account setup") by
+default. Only route the group to **needs-me** if one of them is a sign-in from an
+unrecognized location/device that wasn't part of an obvious setup pattern — that's the
+one case worth a real flag.
+
 As a rule: automated notifications that aren't in the "always skip" senders list above go
-to **informational**, not **ignore**. Ignore is for the always-skip list only — don't
-invent new reasons to drop a message.
+to **informational**, not **ignore**. Ignore is for the always-skip list, plus automated
+reminders for events that have already passed by the time triage runs (e.g. a Calendly
+"reminder" for a meeting earlier today) — those carry no action and no new information, so
+they don't even earn an informational line. Don't invent other reasons to drop a message.
 
 ## The four buckets
 
@@ -51,7 +62,8 @@ invent new reasons to drop a message.
   not draft anything itself — that's the outreach skill).
 - **informational** — worth knowing, nothing to act on. Automated notices that pass the
   never-skip rule land here by default.
-- **ignore** — matched the always-skip senders or labels above. Still counted, not detailed.
+- **ignore** — matched the always-skip senders/labels above, or is an automated reminder
+  for an event that already passed. Still counted, not detailed.
 
 ## Steps
 
