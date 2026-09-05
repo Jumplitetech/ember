@@ -78,14 +78,40 @@ they don't even earn an informational line. Don't invent other reasons to drop a
    more likely needs-me).
 6. Write `state/triage-YYYY-MM-DD.md` (today's date) with all four buckets listed in full:
    sender, subject, one-line reason for the bucket. Include the ignore bucket as a
-   collapsed count, not full detail.
+   collapsed count, not full detail. **If that file already exists (a same-day re-run),
+   refresh it in place** — regenerate it from the current last-24-hours pull rather than
+   asking whether to overwrite. This is a safe default: the file is a point-in-time report,
+   not a hand-edited document, so a rerun is expected to replace it with the current
+   picture. Note in the file that it's a refreshed run.
 7. For every message sorted into **needs-me** or **needs-a-reply-I-approve**, update the
    matching `state/engagement-*.md` file per `skills/pipeline/SKILL.md` (create it if this
    is a new contact). Messages in **informational** or **ignore** never touch pipeline
-   files.
+   files. On a same-day refresh, don't re-append a Notes line for a message already logged
+   from the earlier run today (match on date + subject) — avoid duplicate entries.
 8. Build a short digest: counts per bucket, plus the actual needs-me items (subject +
    one-line why), since those are the ones Pyro has to act on today.
-9. Call `notify.py` with that digest.
+9. Call `notify.py` with that digest. This step always happens — see "Headless/unattended
+   runs" below for what to do when something upstream went wrong.
+
+## Headless / unattended runs (cron, systemd)
+
+This skill runs unattended once a day. In that context there is no one available to answer
+a question, so it must never stop and ask one. This changes two things from how it'd behave
+in an interactive session:
+
+- **Never ask, always proceed on the safe default.** Anywhere this skill would normally
+  stop and ask Pyro (an ambiguous entity, an unclear bucket, a same-day rerun, anything not
+  covered above), instead take the non-destructive default action, and write a line noting
+  the uncertainty and what default was chosen into `state/triage-YYYY-MM-DD.md`. Never guess
+  silently — the point is that Pyro finds out from the file and the digest, just not by
+  being asked mid-run.
+- **Always send a digest, no matter what.** If anything fails partway (a tool error, an
+  empty or malformed pull, an unresolvable ambiguity), still call `notify.py` at the end.
+  Degrade the message rather than skip it: e.g. "Triage ran into a problem — buckets are
+  incomplete, see state/cron.log" or "Triage completed with N items flagged as uncertain,
+  see state/triage-YYYY-MM-DD.md." Silence is the one outcome worse than an imperfect
+  digest, since a missing message reads as "nothing happened" instead of "something needs a
+  look."
 
 ## What this skill must never do
 
@@ -95,6 +121,8 @@ they don't even earn an informational line. Don't invent other reasons to drop a
 - Never update a pipeline engagement file for anything outside needs-me and
   needs-a-reply-I-approve, and never mark an engagement **closed** unless the mail content
   clearly says so (per `skills/pipeline/SKILL.md`).
-- Never guess past a genuinely ambiguous case — if a message doesn't clearly fit a bucket,
-  put it in needs-me with the reason "unclear, flagging for review" rather than silently
-  filing it as informational or ignore.
+- Never guess past a genuinely ambiguous case in an interactive session — if a message
+  doesn't clearly fit a bucket, put it in needs-me with the reason "unclear, flagging for
+  review" rather than silently filing it as informational or ignore. In a headless run,
+  same idea but don't stop to ask — see "Headless/unattended runs" above.
+- Never end a headless run without calling `notify.py`, even a degraded one.
