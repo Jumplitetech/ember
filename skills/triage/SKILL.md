@@ -1,5 +1,80 @@
 # Triage
 
-Status: not yet built (Phase 5)
+Status: built (Phase 5)
 
-Reads Gmail and Calendar and sends a morning digest. Never replies to anything.
+Reads Gmail (last 24 hours) and Google Calendar, sorts mail into four buckets, writes a
+summary file, and sends a short digest to Telegram via `notify.py`.
+
+This skill is **read-only**. It never replies, archives, labels, or moves email, and never
+creates, edits, or responds to calendar events. It only reads and writes its own summary
+file plus one notify call.
+
+## Inputs
+
+- Gmail: all messages from the last 24 hours, across the inbox, minus the skip list below.
+- Calendar: today's events (and tomorrow's, if run in the evening) so mail can be judged
+  against what's actually on Pyro's schedule.
+
+## Always skip (excluded from the digest entirely)
+
+Labels — never fetched into triage at all:
+- `SPAM`
+- `TRASH`
+- `CATEGORY_PROMOTIONS`
+- `CATEGORY_SOCIAL`
+
+Senders — excluded regardless of content:
+- Marketing / cold outreach (sales pitches, "quick call?", vendor cold email)
+- Newsletters and product update emails (e.g. Claude/Anthropic product announcements,
+  other SaaS release notes and marketing digests)
+
+## Never skip, even if automated / no-reply
+
+These always surface, even from a no-reply address, and default to **informational**
+unless something about them clearly needs Pyro's attention (e.g. an actual account
+compromise), in which case they go to **needs-me**:
+- Security alerts (new sign-in, new SSH key, new linked identity, password changed, etc.)
+- Billing failures or payment declines
+- Domain or DNS notices (renewal, expiration, transfer, DNS change)
+- Anything from a grant portal or a government (.gov) address
+
+As a rule: automated notifications that aren't in the "always skip" senders list above go
+to **informational**, not **ignore**. Ignore is for the always-skip list only — don't
+invent new reasons to drop a message.
+
+## The four buckets
+
+- **needs-me** — only Pyro can act on it: a decision, a real reply, something time-sensitive
+  tied to today's calendar, an account security issue.
+- **needs-a-reply-I-approve** — a reply is appropriate, but not urgent or high-stakes enough
+  to be needs-me. Flag it as something a draft could be prepared for later (this skill does
+  not draft anything itself — that's the outreach skill).
+- **informational** — worth knowing, nothing to act on. Automated notices that pass the
+  never-skip rule land here by default.
+- **ignore** — matched the always-skip senders or labels above. Still counted, not detailed.
+
+## Steps
+
+1. Load `.env` for credentials/tokens as needed (same pattern as `notify.py`).
+2. Pull Gmail threads from the last 24 hours, excluding the skip labels up front.
+3. Pull today's calendar events (and tomorrow's if it's evening) for context.
+4. Drop any message matching the always-skip senders list into **ignore**, unless it
+   matches the never-skip list, in which case keep it and route it per the rule above.
+5. Sort every remaining message into one of the four buckets. When judging urgency, weigh
+   it against what's on the calendar (e.g. a message about a meeting happening today is
+   more likely needs-me).
+6. Write `state/triage-YYYY-MM-DD.md` (today's date) with all four buckets listed in full:
+   sender, subject, one-line reason for the bucket. Include the ignore bucket as a
+   collapsed count, not full detail.
+7. Build a short digest: counts per bucket, plus the actual needs-me items (subject +
+   one-line why), since those are the ones Pyro has to act on today.
+8. Call `notify.py` with that digest.
+
+## What this skill must never do
+
+- Never send, reply to, forward, archive, trash, label, or mark-as-read any email.
+- Never create, edit, delete, or respond to any calendar event.
+- Never draft anything (that's the outreach skill, Phase 6).
+- Never guess past a genuinely ambiguous case — if a message doesn't clearly fit a bucket,
+  put it in needs-me with the reason "unclear, flagging for review" rather than silently
+  filing it as informational or ignore.
