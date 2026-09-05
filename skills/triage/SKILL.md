@@ -5,9 +5,10 @@ Status: built (Phase 5)
 Reads Gmail (last 24 hours) and Google Calendar, sorts mail into four buckets, writes a
 summary file, and sends a short digest to Telegram via `notify.py`.
 
-This skill is **read-only**. It never replies, archives, labels, or moves email, and never
-creates, edits, or responds to calendar events. It only reads and writes its own summary
-file plus one notify call.
+This skill is **read-only against Gmail and Calendar**. It never replies, archives, labels,
+or moves email, and never creates, edits, or responds to calendar events. The only things
+it writes are its own summary file, the relevant `state/engagement-*.md` files (per
+`skills/pipeline/SKILL.md`), and one notify call.
 
 ## Inputs
 
@@ -78,15 +79,22 @@ they don't even earn an informational line. Don't invent other reasons to drop a
 6. Write `state/triage-YYYY-MM-DD.md` (today's date) with all four buckets listed in full:
    sender, subject, one-line reason for the bucket. Include the ignore bucket as a
    collapsed count, not full detail.
-7. Build a short digest: counts per bucket, plus the actual needs-me items (subject +
+7. For every message sorted into **needs-me** or **needs-a-reply-I-approve**, update the
+   matching `state/engagement-*.md` file per `skills/pipeline/SKILL.md` (create it if this
+   is a new contact). Messages in **informational** or **ignore** never touch pipeline
+   files.
+8. Build a short digest: counts per bucket, plus the actual needs-me items (subject +
    one-line why), since those are the ones Pyro has to act on today.
-8. Call `notify.py` with that digest.
+9. Call `notify.py` with that digest.
 
 ## What this skill must never do
 
 - Never send, reply to, forward, archive, trash, label, or mark-as-read any email.
 - Never create, edit, delete, or respond to any calendar event.
 - Never draft anything (that's the outreach skill, Phase 6).
+- Never update a pipeline engagement file for anything outside needs-me and
+  needs-a-reply-I-approve, and never mark an engagement **closed** unless the mail content
+  clearly says so (per `skills/pipeline/SKILL.md`).
 - Never guess past a genuinely ambiguous case — if a message doesn't clearly fit a bucket,
   put it in needs-me with the reason "unclear, flagging for review" rather than silently
   filing it as informational or ignore.
