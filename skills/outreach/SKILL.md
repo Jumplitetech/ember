@@ -2,12 +2,14 @@
 
 Status: built (Phase 6)
 
-Drafts partnership emails, grant outreach, and client replies for JumpLite Tech, in Pyro's
-voice, and saves them as Gmail drafts. **It never sends.** Pyro reviews and sends manually.
+Drafts partnership emails, grant outreach, and client replies for JumpLite Tech and Cyber
+Galan, in Pyro's voice, and saves them as Gmail drafts. **It never sends.** Pyro reviews
+and sends manually.
 
-Scope: JumpLite Tech only for now. Cyber Galan and Hugo's Gym outreach are out of scope
-for this skill until it's extended — if a request looks like it's for one of those, stop
-and ask per the entity rule in `CLAUDE.md` rather than drafting it here.
+Scope: JumpLite Tech and Cyber Galan. Hugo's Gym outreach is out of scope for this skill
+— if a request looks like it's for Hugo's Gym, stop and ask per the entity rule in
+`CLAUDE.md` rather than drafting it here. If a request could plausibly be either JumpLite
+Tech or Cyber Galan, ask which one before drafting.
 
 ## Voice and signature
 
@@ -16,6 +18,11 @@ time (no em dashes, warm/plain/community-focused tone, "thank you for waiting" i
 apologizing for delay, signature is name/title/personal email/phone/website only, no EIN,
 no 501(c)(3) line). If `CLAUDE.md` changes, this skill's output changes with it
 automatically — don't hardcode a copy that can drift out of sync.
+
+Signature formatting: write the email address and website as plain text, never as a
+hyperlink or mailto link — no `https://` prefix, no `www.`, no markup. Gmail auto-links
+and redirect-wraps anything that looks like a URL or address, which is what this avoids.
+So the signature reads `pyro@jumplitetech.org` and `jumplitetech.org`, both plain text.
 
 ## Before drafting to a named person: check for warm context
 
@@ -28,7 +35,8 @@ drafting anything addressed to a specific person:
    records once Phase 7 exists).
 3. If prior context exists, the draft must reflect it: reference what's already been said
    or agreed, keep continuity with the thread it belongs to (reply in-thread when one
-   exists), and never re-introduce Pyro or JumpLite Tech to someone who already knows both.
+   exists), and never re-introduce Pyro or the relevant entity to someone who already
+   knows both.
 4. If nothing turns up, it's genuinely cold — draft it as a first contact.
 
 ## Significant ask vs. routine reply
@@ -76,8 +84,8 @@ Pyro picks one and deletes the other; both never get sent.
 
 - Never send an email. Ever. Gmail drafts only.
 - Never write to a named person without first checking for prior context.
-- Never draft for Cyber Galan or Hugo's Gym — stop and ask which entity per `CLAUDE.md`
-  if a request could plausibly apply to more than one.
+- Never draft for Hugo's Gym — stop and ask which entity per `CLAUDE.md` if a request
+  could plausibly apply to more than one.
 - Never invent facts about a grant, partnership, or client relationship that aren't in the
   prior thread, `state/`, or what Pyro just said — if context is thin, draft it plainly and
   flag the gap rather than filling it in.
