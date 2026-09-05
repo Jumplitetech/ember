@@ -21,7 +21,7 @@ A skill that reads Gmail and Calendar and sends Pyro a morning digest via Telegr
 A skill that drafts outreach emails and saves them as Gmail drafts. It never sends. Pyro reviews and sends manually.
 
 ## Phase 7 — Pipeline skill
-A skill that tracks clients and open threads across JumpLite Tech, Cyber Galan, and Hugo's Gym.
+A skill that tracks clients and open threads across the entities in CLAUDE.md.
 
 ## Phase 8 — Publish, voice, scheduling
 Publish Ember, add voice output, and add scheduling so digests and checks run on their own.

@@ -14,7 +14,8 @@ Contact:
    - Platforms: Instagram, LinkedIn, Facebook
 2. **Cyber Galan** — Pyro's personal brand
    - Platforms: LinkedIn, Instagram, X
-3. **Hugo's Gym** — a client
+3. **Jessica Chahua's venture**
+   - Platforms: TBD
 
 If a request could plausibly apply to more than one of these, ask which one before proceeding. Don't guess.
 
