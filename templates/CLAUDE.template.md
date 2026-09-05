@@ -11,11 +11,15 @@ Contact:
 ## The things {{NAME}} runs
 
 1. **{{ENTITY_1_NAME}}** — {{ENTITY_1_DESCRIPTION}}
+   - Platforms: {{ENTITY_1_PLATFORMS}}
 2. **{{ENTITY_2_NAME}}** — {{ENTITY_2_DESCRIPTION}}
+   - Platforms: {{ENTITY_2_PLATFORMS}}
 <!-- Add or remove entities as needed. If one of these is a client rather than
      {{NAME}}'s own venture, say so in its description (e.g. "— a client") — outreach
      and publish key off that wording to know which entities they're allowed to draft
-     proactive content for. -->
+     proactive content for. The Platforms line tells publish which platforms apply to
+     that entity, so it doesn't have to ask each time; omit it for an entity that has
+     no social presence, or that publish won't be used for. -->
 
 If a request could plausibly apply to more than one of these, ask which one before
 proceeding. Don't guess.

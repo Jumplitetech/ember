@@ -11,7 +11,9 @@ Contact:
 ## The three things Pyro runs
 
 1. **JumpLite Tech** — the nonprofit (mission above)
+   - Platforms: Instagram, LinkedIn, Facebook
 2. **Cyber Galan** — Pyro's personal brand
+   - Platforms: LinkedIn, Instagram, X
 3. **Hugo's Gym** — a client
 
 If a request could plausibly apply to more than one of these, ask which one before proceeding. Don't guess.
