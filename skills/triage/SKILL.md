@@ -3,7 +3,8 @@
 Status: built (Phase 5)
 
 Reads Gmail (last 24 hours) and Google Calendar, sorts mail into four buckets, writes a
-summary file, and sends a short digest to Telegram via `notify.py`.
+summary file, and sends a short digest to Telegram as a **voice note** via `notify.py
+--voice`.
 
 This skill is **read-only against Gmail and Calendar**. It never replies, archives, labels,
 or moves email, and never creates, edits, or responds to calendar events. The only things
@@ -89,9 +90,12 @@ they don't even earn an informational line. Don't invent other reasons to drop a
    files. On a same-day refresh, don't re-append a Notes line for a message already logged
    from the earlier run today (match on date + subject) — avoid duplicate entries.
 8. Build a short digest: counts per bucket, plus the actual needs-me items (subject +
-   one-line why), since those are the ones Pyro has to act on today.
-9. Call `notify.py` with that digest. This step always happens — see "Headless/unattended
-   runs" below for what to do when something upstream went wrong.
+   one-line why), since those are the ones Pyro has to act on today. This gets read aloud,
+   so write it as plain spoken sentences — no markdown, no bullets, no asterisks, no
+   subject-line-as-punctuation. Say sender/subject/reason the way you'd say it out loud
+   ("Rodrigo sent over the nonprofit resource list, that's ready for you to review.").
+9. Call `notify.py --voice` with that digest text. This step always happens — see
+   "Headless/unattended runs" below for what to do when something upstream went wrong.
 
 ## Headless / unattended runs (cron, systemd)
 
@@ -106,12 +110,14 @@ in an interactive session:
   silently — the point is that Pyro finds out from the file and the digest, just not by
   being asked mid-run.
 - **Always send a digest, no matter what.** If anything fails partway (a tool error, an
-  empty or malformed pull, an unresolvable ambiguity), still call `notify.py` at the end.
-  Degrade the message rather than skip it: e.g. "Triage ran into a problem — buckets are
-  incomplete, see state/cron.log" or "Triage completed with N items flagged as uncertain,
-  see state/triage-YYYY-MM-DD.md." Silence is the one outcome worse than an imperfect
-  digest, since a missing message reads as "nothing happened" instead of "something needs a
-  look."
+  empty or malformed pull, an unresolvable ambiguity), still call `notify.py --voice` at
+  the end. Degrade the message rather than skip it: e.g. "Triage ran into a problem, the
+  buckets are incomplete, check state slash cron dot log" or "Triage completed but a few
+  items were uncertain, check today's triage file in state." Silence is the one outcome
+  worse than an imperfect digest, since a missing message reads as "nothing happened"
+  instead of "something needs a look." If `--voice` itself is what's failing (piper or
+  ffmpeg missing, TTS erroring), fall back to plain `notify.py` (text) for that run rather
+  than sending nothing — a text digest beats no digest.
 
 ## What this skill must never do
 
@@ -125,4 +131,5 @@ in an interactive session:
   doesn't clearly fit a bucket, put it in needs-me with the reason "unclear, flagging for
   review" rather than silently filing it as informational or ignore. In a headless run,
   same idea but don't stop to ask — see "Headless/unattended runs" above.
-- Never end a headless run without calling `notify.py`, even a degraded one.
+- Never end a headless run without calling `notify.py` (`--voice`, or plain text as a
+  fallback if voice itself is broken), even a degraded one.

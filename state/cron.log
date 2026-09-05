@@ -1,1 +1,11 @@
 There's already a triage report from about an hour ago (19:11 PM), and pipeline engagement files were already updated for it. Do you want me to re-run it now to pick up anything new since then (this would overwrite today's triage file), or did you mean something else?
+Triage ran successfully. Summary:
+
+- **needs-me (6):** Rodrigo's nonprofit resource list ready for review; three clustered GitHub security alerts (SSH key, linked identity, device verification) worth confirming; Yarleydy's CLTI Program Participation Agreement and the matching BoldSign signature request.
+- **needs-a-reply-I-approve (1):** Harishree's Ladder Internships meeting recap.
+- **informational (1):** Richard's Labor Day thread, already resolved.
+- **ignore (1):** Google Developer Program newsletter.
+
+This was a same-day refresh of the 19:11 run — no new inbound mail since then, just the 24-hour window aging out the Calendly reminder. Pipeline engagement files (Yarleydy, Harishree) already had today's touches logged, so no updates were needed there. Digest sent to Telegram via `notify.py`; full detail is in `state/triage-2026-09-04.md`.
+
+One thing worth your attention outside the digest: there's an outbound-only "Opportunity" email you sent to a personal Gmail address (chahuica@gmail.com, cc jessica@jumplitetech.org) about structuring a vendor agreement for buying meals from someone's LLC. It's not something triage buckets (no reply yet to act on), but I flagged it in the triage file since it's new to this pull and touches on entity/compliance structuring — worth a look when you have a minute.
