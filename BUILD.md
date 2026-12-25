@@ -29,6 +29,16 @@ Publish Ember, add voice output, and add scheduling so digests and checks run on
 ## Phase 9 — Port to the team
 Port Ember to the rest of the team by swapping out `CLAUDE.md` only — the rest of the build stays the same.
 
+## Autonomy switch
+Off is the default. On lets Ember finish a task without asking, using Claude Code's `auto` permission mode, never `bypassPermissions`.
+
+- Type `/autonomy on`, `/autonomy on 2h`, `/autonomy off` or `/autonomy status`, press the buttons under the reply, or send a voice note: "Ember, full autonomy on", "Ember, full autonomy off", "Ember, autonomy status".
+- On ends after 4 hours unless a time is given. Off counts for the next action, also during a task.
+- Only the owner's Telegram user ID can switch it. Forwarded and edited messages cannot. The ID is `TELEGRAM_CHAT_ID`, or `TELEGRAM_OWNER_ID` in `.env` when the chat is a group.
+- Still skipped when on: spending money, permanent deletion without a backup, password or security changes, and sending participant or confidential information outside the organization. `autonomy.py` matches names and words, so it cannot catch everything.
+- `state/autonomy.json` holds the mode and `state/autonomy-log.md` the actions, sends, assumptions and skips. Git ignores both.
+- Needs a Claude Code version with `--permission-prompts` and `--permission-mode auto`. Test: `python3 tests/test_autonomy.py`.
+
 ## Rules for every phase
 
 - One phase per session.
