@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+
+# Personal information stays on this machine
+CLAUDE.local.md
+state/*
+!state/.gitkeep
