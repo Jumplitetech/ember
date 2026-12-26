@@ -23,7 +23,7 @@ LOCALDIVE = "D:/Programs/localdive/venv/Scripts/python.exe"
 SCREEN = "mcp__localdive__"
 CLOUD = {"fast": "sonnet", "best": "opus"}
 # "local" keeps its name so that a saved setting still works.
-MODELS = {**CLOUD, "local": "qwen-uncensored", "gemma": "gemma-uncensored", "hermes": "qwen-hermes",
+MODELS = {**CLOUD, "local": "qwen-abliterated", "gemma": "gemma-abliterated", "hermes": "qwen-hermes",
           "coder": "qwen2.5-coder:7b", "qwen4b": "qwen3.5:4b", "qwen2b": "qwen3.5:2b",
           "deixis": "mertkayacs/deixis-0.8b:q4_k_m"}
 # Claude cannot be reached.

@@ -46,7 +46,7 @@ export const Settings: FC<{ values: Values; busy: boolean }> = ({ values, busy }
         Use another speaker if mine freezes
       </label>
       <Choice label="Ember's voice" value={values.voice} disabled={busy} options={values.voices} onChange={v => change({ voice: v })} />
-      <Choice label="Brain" value={values.model} disabled={busy} options={[["fast", "Fast (Sonnet)"], ["best", "Strongest (Opus)"], ["local", "Qwen uncensored (local)"], ["gemma", "Gemma uncensored (local)"], ["hermes", "Qwen Hermes (local)"], ["coder", "Qwen Coder 7B (local)"], ["qwen4b", "Qwen 4B (local)"], ["qwen2b", "Qwen 2B (local)"], ["deixis", "Deixis 0.8B (local)"]]} onChange={v => change({ model: v })} />
+      <Choice label="Brain" value={values.model} disabled={busy} options={[["fast", "Fast (Sonnet)"], ["best", "Strongest (Opus)"], ["local", "Qwen abliterated (local)"], ["gemma", "Gemma abliterated (local)"], ["hermes", "Qwen Hermes (local)"], ["coder", "Qwen Coder 7B (local)"], ["qwen4b", "Qwen 4B (local)"], ["qwen2b", "Qwen 2B (local)"], ["deixis", "Deixis 0.8B (local)"]]} onChange={v => change({ model: v })} />
       <Button
         className="w-full text-sm"
         onBlur={() => setSure(false)}
