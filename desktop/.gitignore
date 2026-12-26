@@ -1,0 +1,8 @@
+# Private: conversation, settings, autonomy state
+data/
+state/
+__pycache__/
+*.pyc
+client/node_modules
+voices
+tests/out/

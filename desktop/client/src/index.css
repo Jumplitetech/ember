@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face { font-family: "Inter"; src: url("/assets/Inter.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Orbitron"; src: url("/assets/Orbitron.ttf"); font-weight: 400 900; }
+
+html, body, #root { height: 100%; }
+body { @apply bg-navy font-sans text-ink; user-select: none; }
+:focus-visible { outline: 2px solid #00d4ff; outline-offset: 2px; }
+
+.scrollbar { overflow-y: auto; }
+.scrollbar::-webkit-scrollbar { width: 10px; }
+.scrollbar::-webkit-scrollbar-track { background: transparent; }
+.scrollbar::-webkit-scrollbar-thumb { background: #2b3a63; border-radius: 5px; }
+
+/* A narrow window keeps the buttons and drops the words beside them. */
+@media (max-width: 620px) {
+  .wide-only { display: none; }
+}
